@@ -1,0 +1,22 @@
+name: probe
+on:
+  push:
+    branches: [ tornado-waterfall ]
+jobs:
+  probe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: git
+      - run: |
+          pacman -Ssq 'mingw-w64-x86_64-qt' | sort | head -150
+          echo ---HAMLIB; pacman -Ssq hamlib
+          echo ---USB; pacman -Ssq libusb
+          echo ---UCRT; pacman -Ssq 'mingw-w64-ucrt-x86_64-qt5' | head -50
+          echo ---CLANG; pacman -Ssq 'mingw-w64-clang-x86_64-qt5' | head -50
