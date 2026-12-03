@@ -17,6 +17,6 @@ jobs:
       - run: |
           set +e; pacman -Si mingw-w64-x86_64-gcc | grep Version
           pacman -Si mingw-w64-x86_64-qt5-base | grep -E 'Version|Depends'
-          for u in https://repo.msys2.org/mingw/mingw64/ https://repo.msys2.org/mingw/x86_64/ ; do
-            echo "== $u"; curl -sL "$u" | grep -oE 'mingw-w64-x86_64-(qt5-(multimedia|serialport|websockets|tools|svg|base)|hamlib|libusb)-[0-9][^"<]*\.pkg\.tar\.zst"?' | sort -u | tail -40
-          done
+          curl -sL https://repo.msys2.org/mingw/mingw64/ | grep -oE 'mingw-w64-x86_64-(qt5-(multimedia|serialport|websockets|tools|svg|base)|hamlib|libusb)-[0-9][^"<]*\.pkg\.tar\.zst' | sort -uV | sed 's/^/PKG /' | awk '{n=$2; sub(/-[0-9].*/,"",n); l[n]=$2} END{for(k in l) print "LAST",l[k]}'
+          curl -sL https://repo.msys2.org/mingw/mingw64/ | grep -oE 'mingw-w64-x86_64-(hamlib|libusb)-[0-9][^"<]*\.pkg\.tar\.zst' | sort -uV | sed 's/^/ANY /'|tail
+          pacman -Si mingw-w64-x86_64-qt5-base | grep -E '^Version'
