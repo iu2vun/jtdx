@@ -1,0 +1,64 @@
+name: Windows build (MSYS2 / MinGW-w64)
+
+on:
+  push:
+    branches: [ tornado-waterfall, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            zip
+            mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-gcc-fortran
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-qt5-base
+            mingw-w64-x86_64-qt5-multimedia
+            mingw-w64-x86_64-qt5-serialport
+            mingw-w64-x86_64-qt5-websockets
+            mingw-w64-x86_64-qt5-tools
+            mingw-w64-x86_64-qt5-svg
+            mingw-w64-x86_64-boost
+            mingw-w64-x86_64-fftw
+            mingw-w64-x86_64-libusb
+            mingw-w64-x86_64-hamlib
+            mingw-w64-x86_64-asciidoctor
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DWSJT_SKIP_MANPAGES=ON -DWSJT_GENERATE_DOCS=OFF \
+                -DCMAKE_INSTALL_PREFIX=$PWD/stage -Wno-dev
+
+      - name: Build
+        run: cmake --build build -j 4
+
+      - name: Install and collect runtime DLLs
+        run: |
+          cmake --install build
+          cd stage/bin
+          windeployqt jtdx.exe --no-translations || true
+          for exe in jtdx.exe jtdxjt9.exe wsprd_jtdx.exe; do
+            [ -f "$exe" ] || continue
+            ldd "$exe" | grep -i /mingw64 | awk '{print $3}' | while read d; do cp -n "$d" . ; done
+          done
+          cd ../..
+          zip -qr JTDX-Tornado-win64.zip stage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JTDX-Tornado-win64
+          path: JTDX-Tornado-win64.zip
