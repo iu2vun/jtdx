@@ -15,7 +15,7 @@ jobs:
           update: true
           install: git curl
       - run: |
-          pacman -Q mingw-w64-x86_64-gcc 2>/dev/null; gcc --version | head -1
+          set +e; pacman -Si mingw-w64-x86_64-gcc | grep Version
           pacman -Si mingw-w64-x86_64-qt5-base | grep -E 'Version|Depends'
           for u in https://repo.msys2.org/mingw/mingw64/ https://repo.msys2.org/mingw/x86_64/ ; do
             echo "== $u"; curl -sL "$u" | grep -oE 'mingw-w64-x86_64-(qt5-(multimedia|serialport|websockets|tools|svg|base)|hamlib|libusb)-[0-9][^"<]*\.pkg\.tar\.zst"?' | sort -u | tail -40
