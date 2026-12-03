@@ -71,9 +71,13 @@ jobs:
 
       - name: Configure
         run: |
+          ls /mingw64/lib | grep -i fftw3f
+          FFTX=""
+          for l in fftw3f_threads fftw3f_omp; do [ -f /mingw64/lib/lib$l.dll.a ] && { FFTX="-l$l"; break; }; done
+          echo "extra fftw lib: $FFTX"
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
                 -DWSJT_SKIP_MANPAGES=ON -DWSJT_GENERATE_DOCS=OFF \
-                -DCMAKE_INSTALL_PREFIX=$PWD/stage -DOMNIRIG_SERVER="$OMNIRIG_EXE" -Wno-dev
+                -DCMAKE_INSTALL_PREFIX=$PWD/stage -DOMNIRIG_SERVER="$OMNIRIG_EXE" -DCMAKE_CXX_STANDARD_LIBRARIES="$FFTX" -DCMAKE_Fortran_STANDARD_LIBRARIES="$FFTX" -Wno-dev
 
       - name: Build
         run: cmake --build build -j 4
