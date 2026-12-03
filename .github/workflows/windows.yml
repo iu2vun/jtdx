@@ -1,8 +1,6 @@
 name: Windows build (MSYS2 / MinGW-w64)
 
 on:
-  push:
-    branches: [ tornado-waterfall, master ]
   workflow_dispatch:
 
 jobs:
