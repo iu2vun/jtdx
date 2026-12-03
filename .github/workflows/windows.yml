@@ -86,11 +86,13 @@ jobs:
         run: |
           cmake --install build
           cd stage/bin
-          windeployqt jtdx.exe --no-translations || true
+          set +e
+          windeployqt-qt5 jtdx.exe --no-translations --no-opengl-sw --no-system-d3d-compiler
           for exe in jtdx.exe jtdxjt9.exe wsprd_jtdx.exe; do
             [ -f "$exe" ] || continue
             ldd "$exe" | grep -i /mingw64 | awk '{print $3}' | while read d; do cp -n "$d" . ; done
           done
+          true
           cd ../..
           zip -qr JTDX-Tornado-win64.zip stage
 
