@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/tornado">
+    <file alias="style.qss">style.qss</file>
+    <file alias="VT323-Regular.ttf">VT323-Regular.ttf</file>
+  </qresource>
+</RCC>

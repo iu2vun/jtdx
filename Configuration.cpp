@@ -185,6 +185,21 @@
 #include "ui_Configuration.h"
 #include "moc_Configuration.cpp"
 
+#include <QFontDatabase>
+
+// Tornado theme: registers the embedded VT323 font once and reports whether
+// the Tornado stylesheet resource is compiled in.
+static bool tornado_theme_available ()
+{
+  static int state = -1;
+  if (state < 0)
+    {
+      state = QFile::exists (":/tornado/style.qss") ? 1 : 0;
+      if (state) QFontDatabase::addApplicationFont (":/tornado/VT323-Regular.ttf");
+    }
+  return state == 1;
+}
+
 namespace
 {
   // these undocumented flag values when stored in (Qt::UserRole - 1)
@@ -6178,7 +6193,7 @@ void Configuration::impl::set_application_font (QFont const& font)
         int lopp = sheet.indexOf("* { font-family:");
         if (lopp > 0) ss = sheet.mid(0,lopp);
         else {
-          QFile sf {":/qdarkstyle/style.qss"};
+          QFile sf {tornado_theme_available () ? QString {":/tornado/style.qss"} : QString {":/qdarkstyle/style.qss"}};
           if (sf.open (QFile::ReadOnly | QFile::Text))
             ss = sf.readAll () + ss;
           else {
@@ -6192,7 +6207,7 @@ void Configuration::impl::set_application_font (QFont const& font)
         ss = "";
     }
     else if (useDarkStyle_) {
-      QFile sf {":/qdarkstyle/style.qss"};
+      QFile sf {tornado_theme_available () ? QString {":/tornado/style.qss"} : QString {":/qdarkstyle/style.qss"}};
       if (sf.open (QFile::ReadOnly | QFile::Text))
         ss = sf.readAll () + ss;
       else {
@@ -6201,7 +6216,15 @@ void Configuration::impl::set_application_font (QFont const& font)
         ss = "";
       }
     }
-  qApp->setStyleSheet (ss + "* {" + font_as_stylesheet (font) + '}');
+  if (ss.startsWith ("/* TORNADO */"))
+    {
+      // Tornado HP 9845C theme: monospaced VT323 cell font instead of the user font
+      qApp->setStyleSheet (ss + "* { font-family: 'VT323', 'Courier New', monospace; font-size: 16px; }");
+    }
+  else
+    {
+      qApp->setStyleSheet (ss + "* {" + font_as_stylesheet (font) + '}');
+    }
   for (auto& widget : qApp->topLevelWidgets ())
     {
       widget->updateGeometry ();

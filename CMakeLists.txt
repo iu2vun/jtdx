@@ -603,6 +603,7 @@ set (TOP_LEVEL_RESOURCES
 
 set (PALETTE_FILES
   Palettes/Banana.pal
+  Palettes/Tornado.pal
   Palettes/Blue1.pal
   Palettes/Blue2.pal
   Palettes/Blue3.pal
@@ -1024,6 +1025,7 @@ qt5_wrap_ui (wsjtx_GENUISRCS ${wsjtx_UISRCS})
 qt5_add_resources (wsjtx_RESOURCES_RCC 
   ${CMAKE_BINARY_DIR}/jtdx.qrc
   contrib/QDarkStyleSheet/qdarkstyle/style.qrc
+  contrib/Tornado/tornado.qrc
 )
 
 # AX COM servers
