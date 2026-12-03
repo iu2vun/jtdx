@@ -681,11 +681,16 @@ if (WIN32)
   if (DUMPCPP-NOTFOUND)
     message (FATAL_ERROR "dumpcpp tool not found")
   endif (DUMPCPP-NOTFOUND)
-  execute_process (
-    COMMAND ${DUMPCPP} -getfile {4FE359C5-A58F-459D-BE95-CA559FB4F270}
-    OUTPUT_VARIABLE AXSERVER
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
+  if (OMNIRIG_SERVER)
+    # explicit path to OmniRig.exe (used by CI where the COM registration is not visible)
+    set (AXSERVER "${OMNIRIG_SERVER}")
+  else ()
+    execute_process (
+      COMMAND ${DUMPCPP} -getfile {4FE359C5-A58F-459D-BE95-CA559FB4F270}
+      OUTPUT_VARIABLE AXSERVER
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      )
+  endif ()
   string (STRIP "${AXSERVER}" AXSERVER)
   if (NOT AXSERVER)
     message (FATAL_ERROR "You need to install OmniRig on this computer")

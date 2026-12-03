@@ -14,6 +14,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fetch OmniRig (type library needed at build time)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest -Uri 'https://www.dxatlas.com/OmniRig/Files/OmniRig.zip' -OutFile "$env:RUNNER_TEMP\omnirig.zip"
+          Expand-Archive "$env:RUNNER_TEMP\omnirig.zip" "$env:RUNNER_TEMP\omnirig" -Force
+          Get-ChildItem -Recurse "$env:RUNNER_TEMP\omnirig" | Select-Object FullName
+          $setup = Get-ChildItem -Recurse "$env:RUNNER_TEMP\omnirig" -Filter *.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $exe = Get-ChildItem 'C:\Program Files (x86)','C:\Program Files' -Recurse -Filter OmniRig.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          Write-Host "OmniRig.exe: $($exe.FullName)"
+          "OMNIRIG_EXE=$($exe.FullName -replace '\\','/')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
       - uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
@@ -41,6 +54,9 @@ jobs:
             $B/mingw-w64-x86_64-qt5-websockets-5.15.19%2Bkde%2Br2-1-any.pkg.tar.zst \
             $B/mingw-w64-x86_64-qt5-svg-5.15.19%2Bkde%2Br5-1-any.pkg.tar.zst \
             $B/mingw-w64-x86_64-qt5-tools-5.15.19-2-any.pkg.tar.zst
+          AX=$(curl -sL $B/ | grep -oE 'mingw-w64-x86_64-qt5-activeqt-5\.15\.19[^"<]*\.pkg\.tar\.zst' | sort -uV | tail -1)
+          echo "activeqt: $AX"
+          pacman -U --noconfirm --needed $B/$AX
 
       - name: Build Hamlib 4.5.5 from source
         run: |
@@ -56,7 +72,7 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
                 -DWSJT_SKIP_MANPAGES=ON -DWSJT_GENERATE_DOCS=OFF \
-                -DCMAKE_INSTALL_PREFIX=$PWD/stage -Wno-dev
+                -DCMAKE_INSTALL_PREFIX=$PWD/stage -DOMNIRIG_SERVER="$OMNIRIG_EXE" -Wno-dev
 
       - name: Build
         run: cmake --build build -j 4
