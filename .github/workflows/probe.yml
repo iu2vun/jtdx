@@ -13,10 +13,10 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: git
+          install: git curl
       - run: |
-          pacman -Ssq 'mingw-w64-x86_64-qt' | sort | head -150
-          echo ---HAMLIB; pacman -Ssq hamlib
-          echo ---USB; pacman -Ssq libusb
-          echo ---UCRT; pacman -Ssq 'mingw-w64-ucrt-x86_64-qt5' | head -50
-          echo ---CLANG; pacman -Ssq 'mingw-w64-clang-x86_64-qt5' | head -50
+          pacman -Q mingw-w64-x86_64-gcc 2>/dev/null; gcc --version | head -1
+          pacman -Si mingw-w64-x86_64-qt5-base | grep -E 'Version|Depends'
+          for u in https://repo.msys2.org/mingw/mingw64/ https://repo.msys2.org/mingw/x86_64/ ; do
+            echo "== $u"; curl -sL "$u" | grep -oE 'mingw-w64-x86_64-(qt5-(multimedia|serialport|websockets|tools|svg|base)|hamlib|libusb)-[0-9][^"<]*\.pkg\.tar\.zst"?' | sort -u | tail -40
+          done
