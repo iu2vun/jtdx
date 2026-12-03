@@ -54,7 +54,16 @@ jobs:
             $B/mingw-w64-x86_64-qt5-tools-5.15.19-2-any.pkg.tar.zst
           AX=$(curl -sL $B/ | grep -oE 'mingw-w64-x86_64-qt5-activeqt-5\.15\.19[^"<]*\.pkg\.tar\.zst' | sort -uV | tail -1)
           echo "activeqt: $AX"
+          pacman -Ql mingw-w64-x86_64-qt5-base mingw-w64-x86_64-qt5-tools | grep -iE 'dumpcpp|dumpidl|axcontainer|axbase' | head
           pacman -U --noconfirm --needed $B/$AX $B/mingw-w64-x86_64-libusb-1.0.30-1-any.pkg.tar.zst
+
+      - name: Diagnose dumpcpp
+        run: |
+          pacman -Ql mingw-w64-x86_64-qt5-activeqt | grep -E 'bin/|dumpcpp' | head -20 || true
+          which dumpcpp dumpcpp.exe || true
+          find /mingw64 -iname 'dumpcpp*' | head || true
+          echo "DIAG-DONE"
+          exit 1
 
       - name: Build Hamlib 4.5.5 from source
         run: |
