@@ -53,6 +53,8 @@ public:
   void setBinsPerPixel(int n);
   int  binsPerPixel();
   void setWaterfallAvg(int n);
+  void setRowsPerLine(int n);
+  int  rowsPerLine();
   void setRxFreq(int n);
   void DrawOverlay();
   int  rxFreq();
@@ -120,6 +122,9 @@ private:
   qint32  m_plot2dZero;
   qint32  m_binsPerPixel;
   qint32  m_waterfallAvg;
+  qint32  m_rowsPerLine;
+  bool    m_havePrev;
+  float   m_prev[2048];
   qint32  m_w;
   qint32  m_Flatten;
   qint32  m_nSubMode;

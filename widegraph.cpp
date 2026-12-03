@@ -1,4 +1,5 @@
 #include "widegraph.h"
+#include <cmath>
 #include <QApplication>
 #include <QSettings>
 #include <qmath.h>
@@ -119,6 +120,9 @@ WideGraph::WideGraph(QSettings * settings, JTDXDateTime * jtdxtime, QWidget *par
   m_waterfallAvg = m_settings->value("WaterfallAvg",1).toInt();
   if(!(m_waterfallAvg>=1 && m_waterfallAvg<=50)) m_waterfallAvg=1;
   ui->waterfallAvgSpinBox->setValue(m_waterfallAvg); ui->widePlot->setWaterfallAvg(m_waterfallAvg);
+  int nrows = m_settings->value("WaterfallRows",3).toInt();
+  if(!(nrows>=1 && nrows<=8)) nrows=3;
+  ui->rowsSpinBox->setValue(nrows); ui->widePlot->setRowsPerLine(nrows);
 
   ui->widePlot->setCurrent(m_settings->value("Current",true).toBool());
   ui->widePlot->setCumulative(m_settings->value("Cumulative",false).toBool());
@@ -188,6 +192,7 @@ void WideGraph::saveSettings()                                           //saveS
   m_settings->setValue ("BinsPerPixel", ui->bppSpinBox->value ());
   m_settings->setValue ("Percent2D",m_Percent2DScreen);
   m_settings->setValue ("WaterfallAvg", ui->waterfallAvgSpinBox->value ());
+  m_settings->setValue ("WaterfallRows", ui->rowsSpinBox->value ());
   m_settings->setValue ("Current", ui->widePlot->current());
   m_settings->setValue ("Cumulative", ui->widePlot->cumulative());
   m_settings->setValue ("BinsPerPixel", ui->widePlot->binsPerPixel ());
@@ -254,6 +259,23 @@ void WideGraph::dataSink2(float s[], float df3, int ihsym, int ndiskdata)  //dat
 void WideGraph::on_bppSpinBox_valueChanged(int n)                            //bpp
 {
   ui->widePlot->setBinsPerPixel(n);
+}
+
+void WideGraph::on_rowsSpinBox_valueChanged(int n)                          //rows per line
+{
+  ui->widePlot->setRowsPerLine(n);
+}
+
+void WideGraph::on_fitButton_clicked()                                      //fit 0-5 kHz
+{
+  const double df3 = 12000.0/16384.0;
+  int w = ui->widePlot->plotWidth();
+  if(w < 50) return;
+  int nbpp = int(std::ceil(5000.0/(w*df3)));
+  if(nbpp < 1) nbpp = 1;
+  ui->bppSpinBox->setValue(nbpp);
+  ui->widePlot->setStartFreq(0);
+  ui->widePlot->DrawOverlay();
 }
 
 void WideGraph::on_waterfallAvgSpinBox_valueChanged(int n)                  //Navg

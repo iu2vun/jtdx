@@ -73,6 +73,8 @@ protected:
 private slots:
   void on_waterfallAvgSpinBox_valueChanged(int arg1);
   void on_bppSpinBox_valueChanged(int arg1);
+  void on_rowsSpinBox_valueChanged(int arg1);
+  void on_fitButton_clicked();
   void on_spec2dComboBox_currentIndexChanged(int n);
   void on_fSplitSpinBox_valueChanged(int n);
   void on_fStartSpinBox_valueChanged(int n);

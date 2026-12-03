@@ -27,6 +27,8 @@ CPlotter::CPlotter(QWidget *parent) :                  //CPlotter Constructor
   m_plot2dZero {0},
   m_nSubMode {0},
   m_Running {false},
+  m_rowsPerLine {3},
+  m_havePrev {false},
   m_paintEventBusy {false},
   m_fftBinWidth {1500.0/2048.0},
   m_dialFreq {0.},
@@ -139,7 +141,9 @@ void CPlotter::draw(float swide[], bool bScroll)                            //dr
   double gain2d = pow(10.0,0.02*(m_plot2dGain));
 
 //move current data down one line (must do this before attaching a QPainter object)
-  if(bScroll) m_WaterfallPixmap.scroll(0,1,0,0,m_w,m_h1);
+  const bool flagged = (swide[0]>1.e29);                //marker line (start of period / TX)
+  const int R = flagged ? 1 : std::max(1,m_rowsPerLine);   //pixel rows per spectrum line
+  if(bScroll) m_WaterfallPixmap.scroll(0,R,0,0,m_w,m_h1);
   QPainter painter1(&m_WaterfallPixmap);
   m_2DPixmap = m_OverlayPixmap.copy(0,0,m_w,m_h2);
   QPainter painter2D(&m_2DPixmap);
@@ -166,16 +170,30 @@ void CPlotter::draw(float swide[], bool bScroll)                            //dr
   }
 
   ymin=1.e30;
-  if(swide[0]>1.e29 and swide[0]< 1.5e30) painter1.setPen(Qt::green);
-  if(swide[0]>1.4e30) painter1.setPen(Qt::yellow);
-  for(int i=0; i<iz; i++) {
-    y=swide[i];
-    if(y<ymin) ymin=y;
-    int y1 = 10.0*gain*y + 10*m_plotZero +40;
-    if (y1<0) y1=0;
-    if (y1>254) y1=254;
-    if (swide[i]<1.e29) painter1.setPen(g_ColorTbl[y1]);
-    painter1.drawPoint(i,0);
+  for(int i=0; i<iz; i++) if(swide[i]<ymin) ymin=swide[i];
+  if(flagged) {
+    painter1.setPen(swide[0]>1.4e30 ? Qt::yellow : Qt::green);
+    for(int i=0; i<iz; i++) painter1.drawPoint(i,0);
+    m_havePrev=false;
+  } else {
+    // R rows per spectrum line, linearly interpolated in time between the
+    // previous and the current line: continuous, smooth waterfall.
+    for(int r=0; r<R; r++) {
+      const float w = float(R-r)/float(R);            //r=0 newest row (weight 1)
+      for(int i=0; i<iz; i++) {
+        float y = swide[i];
+        if(m_havePrev && i<MAX_SCREENSIZE) y = m_prev[i] + (swide[i]-m_prev[i])*w;
+        int y1 = 10.0*gain*y + 10*m_plotZero +40;
+        if (y1<0) y1=0;
+        if (y1>254) y1=254;
+        painter1.setPen(g_ColorTbl[y1]);
+        painter1.drawPoint(i,r);
+      }
+    }
+  }
+  if(bScroll && !flagged) {
+    for(int i=0; i<iz && i<MAX_SCREENSIZE; i++) m_prev[i]=swide[i];
+    m_havePrev=true;
   }
 
   float y2min=1.e30;
@@ -515,6 +533,9 @@ int CPlotter::plotWidth() { return m_WaterfallPixmap.width(); }
 void CPlotter::UpdateOverlay() { DrawOverlay(); }
 void CPlotter::setDataFromDisk(bool b) { m_dataFromDisk=b; }
 void CPlotter::setRxRange(int fMin) { m_fMin=fMin; }
+
+void CPlotter::setRowsPerLine(int n) { m_rowsPerLine = std::max(1,std::min(8,n)); }
+int CPlotter::rowsPerLine() { return m_rowsPerLine; }
 
 void CPlotter::setBinsPerPixel(int n)
 {
