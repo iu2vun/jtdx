@@ -1441,7 +1441,7 @@ void MainWindow::readSettings()
   ui->actionMyCallRXFwindow->setChecked(m_settings->value("ShowMyCallMessagesRxWindow",true).toBool());
   ui->actionWantedCallRXFwindow->setChecked(m_settings->value("ShowWantedCallMessagesRxWindow",true).toBool());
 
-  m_ft8Sensitivity=m_settings->value("FT8Sensitivity",1).toInt();
+  m_ft8Sensitivity=m_settings->value("FT8Sensitivity",2).toInt();
   if(!(m_ft8Sensitivity>=0 && m_ft8Sensitivity<=2)) m_ft8Sensitivity=0;
   if(m_ft8Sensitivity==0) ui->actionFT8SensMin->setChecked(true);
   else if(m_ft8Sensitivity==1) ui->actionlowFT8thresholds->setChecked(true);
@@ -1476,7 +1476,7 @@ void MainWindow::readSettings()
   if(nDTcenter>-201 && nDTcenter<251) ui->DTCenterSpinBox->setValue(static_cast<double>(nDTcenter/100.));
   else ui->DTCenterSpinBox->setValue(0.0);
 
-  m_nFT8Cycles=m_settings->value("NFT8Cycles",1).toInt(); if(!(m_nFT8Cycles>=1 && m_nFT8Cycles<=3)) m_nFT8Cycles=1;
+  m_nFT8Cycles=m_settings->value("NFT8Cycles",3).toInt(); if(!(m_nFT8Cycles>=1 && m_nFT8Cycles<=3)) m_nFT8Cycles=1;
   if(m_nFT8Cycles==1) ui->actionDecFT8cycles1->setChecked(true);
   else if(m_nFT8Cycles==2) ui->actionDecFT8cycles2->setChecked(true);
   else if(m_nFT8Cycles==3) ui->actionDecFT8cycles3->setChecked(true);
@@ -6374,7 +6374,7 @@ void MainWindow::on_actionDeepestDecode_triggered() { m_ndepth=3; ui->actionDeep
 
 void MainWindow::on_actionDecFT8cycles1_triggered() { m_nFT8Cycles=1; ui->actionDecFT8cycles1->setChecked(true); }
 void MainWindow::on_actionDecFT8cycles2_triggered() { m_nFT8Cycles=2; ui->actionDecFT8cycles2->setChecked(true); }
-void MainWindow::on_actionDecFT8cycles3_triggered() { m_nFT8Cycles=3; ui->actionDecFT8cycles3->setChecked(true); }
+void MainWindow::on_actionDecFT8cycles3_triggered() { ui->actionDecFT8cycles3->setChecked(true); }
 
 void MainWindow::on_actionDecFT8SWLcycles1_triggered() { m_nFT8SWLCycles=1; ui->actionDecFT8SWLcycles1->setChecked(true); }
 void MainWindow::on_actionDecFT8SWLcycles2_triggered() { m_nFT8SWLCycles=2; ui->actionDecFT8SWLcycles2->setChecked(true); }

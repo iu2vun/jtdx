@@ -1171,6 +1171,18 @@ else (${OPENMP_FOUND} OR APPLE)
   target_link_libraries (jtdxjt9 wsjt_fort wsjt_cxx Qt5::Core)
 endif (${OPENMP_FOUND} OR APPLE)
 
+# FT8 decoder bench (reads WAV files, calls multimode_decoder directly)
+add_executable (ft8bench lib/ft8bench.f90 ${jt9_CXXSRCS})
+if (${OPENMP_FOUND})
+  set_target_properties (ft8bench PROPERTIES Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/fortran_modules_omp)
+  if (OpenMP_C_FLAGS)
+    set_target_properties (ft8bench PROPERTIES COMPILE_FLAGS "${OpenMP_C_FLAGS}" LINK_FLAGS "${OpenMP_C_FLAGS}")
+  endif ()
+  target_link_libraries (ft8bench wsjt_fort_omp wsjt_cxx Qt5::Core)
+else ()
+  target_link_libraries (ft8bench wsjt_fort wsjt_cxx Qt5::Core)
+endif ()
+
 # build the main application
 generate_version_info (jtdx_VERSION_RESOURCES
   NAME jtdx
