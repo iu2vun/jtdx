@@ -3,6 +3,9 @@ name: Windows build (MSYS2 / MinGW-w64)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -100,3 +103,16 @@ jobs:
         with:
           name: JTDX-Tornado-win64
           path: JTDX-Tornado-win64.zip
+
+      - name: Publish zip to branch win-build (split in 40 MB parts)
+        shell: bash
+        run: |
+          set -e
+          mkdir /tmp/out && cd /tmp/out
+          split -b 40m -d "$GITHUB_WORKSPACE/JTDX-Tornado-win64.zip" JTDX-Tornado-win64.zip.part
+          sha256sum "$GITHUB_WORKSPACE/JTDX-Tornado-win64.zip" > SHA256.txt
+          git init -q -b win-build
+          git config user.name ci && git config user.email ci@example.com
+          git add . && git commit -qm "Windows build $GITHUB_SHA"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -f origin win-build
